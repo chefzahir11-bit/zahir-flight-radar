@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>ZAHIR FLIGHT RADAR | Live World Tracking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/globe.gl"></script>
+  <style>
+    :root{--bg:#07111f;--panel:#0d1b2d;--panel2:#10233a;--line:#1d3550;--muted:#8da4bd;--cyan:#42d7f5;--green:#36d399;--white:#edf7ff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#153452 0%,var(--bg) 58%);color:var(--white);font-family:Inter,Arial,sans-serif}
+    header{height:76px;padding:0 25px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#07111fe8;position:sticky;top:0;z-index:1000;backdrop-filter:blur(14px)}
+    .brand{display:flex;align-items:center;gap:12px}.brandmark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#0ea5e9,#155e75);display:grid;place-items:center;font-size:23px;box-shadow:0 8px 25px #0891b244}
+    .brand h1{font-size:16px;letter-spacing:1.5px;margin:0;font-weight:800}.brand p{margin:4px 0 0;color:var(--muted);font-size:10px;letter-spacing:2px}
+    .live{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--green);font-weight:700;letter-spacing:1px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+    main{max-width:1600px;margin:auto;padding:22px}.topline{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:18px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:2.4px;font-weight:700}.topline h2{font-size:25px;margin:7px 0 0}.topline p{color:var(--muted);font-size:12px;margin:7px 0 0}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.stat{background:linear-gradient(145deg,#11263d,#0b192a);border:1px solid var(--line);border-radius:15px;padding:16px 18px;min-height:92px}.stat label{font-size:10px;color:var(--muted);letter-spacing:1.1px;text-transform:uppercase}.stat strong{display:block;font-size:27px;margin-top:8px}.stat small{color:#6e8ba7;font-size:10px}
+    .toolbar{display:flex;gap:9px;margin-bottom:14px;flex-wrap:wrap}.searchbox{flex:1;min-width:220px;display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 12px}.searchbox span{color:var(--muted)}input{width:100%;padding:12px;background:transparent;border:0;outline:0;color:white;font:inherit;font-size:12px}
+    button,.tab{border:1px solid var(--line);background:var(--panel2);color:var(--white);border-radius:10px;padding:11px 15px;font:600 11px Inter;cursor:pointer;transition:.2s}button:hover,.tab.active{border-color:#1599c5;background:#10364d}.primary{background:linear-gradient(135deg,#0284c7,#0e7490);border:0}.toolbar select{background:var(--panel);color:white;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:11px}
+    .content{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}.mapcard,.sidecard{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}.maphead{height:54px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.maphead strong{font-size:12px}.maphead span{font-size:10px;color:var(--muted)}.viewtabs{display:flex;gap:6px}.tab{padding:7px 11px;font-size:10px}
+    #map,#globe{height:520px;width:100%;background:#081525}#globe{display:none}.leaflet-container{background:#081525}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#10243a;color:white}.leaflet-popup-content{font-size:11px;line-height:1.7}.leaflet-control-attribution{font-size:9px!important}
+    .sidecard{padding:17px}.sidehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.sidehead strong{font-size:12px}.sidehead span{font-size:10px;color:var(--muted)}.flightlist{display:flex;flex-direction:column;gap:8px;max-height:450px;overflow:auto}.flight{border:1px solid var(--line);border-radius:11px;padding:11px;cursor:pointer;background:#0a1727}.flight:hover{border-color:#1599c5}.flighttop{display:flex;justify-content:space-between;align-items:center}.callsign{font-weight:800;font-size:12px}.country{font-size:9px;color:var(--cyan)}.flightmeta{font-size:10px;color:var(--muted);margin-top:7px;display:flex;justify-content:space-between}.empty{color:var(--muted);font-size:11px;line-height:1.7;padding:15px 4px}
+    .notice{margin-top:14px;border:1px solid #725b2a;background:#2b2415;color:#e9cf91;border-radius:11px;padding:11px 14px;font-size:10px;line-height:1.6}.foot{padding:18px 3px;color:#66809a;font-size:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    @media(max-width:900px){.content{grid-template-columns:1fr}.sidecard{order:2}.flightlist{max-height:260px}#map,#globe{height:430px}}
+    @media(max-width:600px){header{padding:0 14px;height:66px}.brand h1{font-size:13px}.brand p{font-size:8px}main{padding:14px}.topline{align-items:start;flex-direction:column}.topline h2{font-size:21px}.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:13px;min-height:82px}.stat strong{font-size:23px}.toolbar button{padding:10px}.toolbar select{height:38px}#map,#globe{height:390px}.maphead{padding:0 10px}.maphead strong{font-size:10px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="brandmark">✈</div><div><h1>ZAHIR FLIGHT RADAR</h1><p>GLOBAL AIR TRAFFIC INTELLIGENCE</p></div></div>
+  <div class="live"><i class="dot"></i><span id="liveStatus">CONNECTING</span></div>
+</header>
+<main>
+  <section class="topline">
+    <div><div class="eyebrow">REAL-TIME AVIATION MONITOR</div><h2>World Flight Tracker</h2><p>Explore aircraft positions around the world, including Saudi Arabia.</p></div>
+    <div style="font-size:10px;color:var(--muted)">LOCAL TIME · <b id="clock" style="color:#d9f5ff"></b></div>
+  </section>
+  <section class="stats">
+    <div class="stat"><label>Aircraft on map</label><strong id="total">—</strong><small>Positions received</small></div>
+    <div class="stat"><label>Airborne</label><strong id="airborne">—</strong><small>Currently flying</small></div>
+    <div class="stat"><label>On ground</label><strong id="ground">—</strong><small>Reported on ground</small></div>
+    <div class="stat"><label>Last update</label><strong id="updated" style="font-size:19px">—</strong><small id="dataSource">Waiting for data</small></div>
+  </section>
+  <section class="toolbar">
+    <div class="searchbox"><span>⌕</span><input id="search" placeholder="Search callsign or ICAO24 (e.g. SVA...)" autocomplete="off"></div>
+    <select id="region"><option value="world">🌍 Worldwide</option><option value="saudi">🇸🇦 Saudi Arabia area</option></select>
+    <button class="primary" id="refresh">↻ Refresh</button>
+    <button id="reset">◎ Reset view</button>
+  </section>
+  <section class="content">
+    <div class="mapcard">
+      <div class="maphead"><strong>LIVE AIRSPACE MAP</strong><div class="viewtabs"><button class="tab active" id="mapTab">2D MAP</button><button class="tab" id="globeTab">3D GLOBE</button></div></div>
+      <div id="map"></div><div id="globe"></div>
+    </div>
+    <aside class="sidecard">
+      <div class="sidehead"><strong>FLIGHT ACTIVITY</strong><span id="listCount">0 flights</span></div>
+      <div class="flightlist" id="flightList"><div class="empty">Loading aircraft positions…</div></div>
+      <div class="notice"><b>Data note:</b> Flight positions are ADS-B state reports, not guaranteed airline schedules. Coverage, update delay and API limits depend on the data provider.</div>
+    </aside>
+  </section>
+  <div class="foot"><span>© 2026 ZAHIR FLIGHT RADAR · Independent flight-tracking demo</span><span>Map © OpenStreetMap · Data: OpenSky Network</span></div>
+</main>
+<script>
+const API='/.netlify/functions/flights';
+const map=L.map('map',{worldCopyJump:true}).setView([25,15],3);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+const markers=new Map();let flights=[];let globeInstance=null;let activeView='map';
+const $=id=>document.getElementById(id);
+function fmt(v,d=0){return v==null?'—':Number(v).toFixed(d)}
+function icon(heading){return L.divIcon({className:'',html:`<div style="font-size:19px;color:#42d7f5;transform:rotate(${heading||0}deg);text-shadow:0 0 8px #00cfff">✈</div>`,iconSize:[24,24],iconAnchor:[12,12]})}
+function popup(a){return `<b style="font-size:14px">${a.callsign||'Unknown flight'}</b><br>ICAO24: ${a.icao24}<br>Origin country: ${a.country}<br>Altitude: ${a.altitude==null?'—':Math.round(a.altitude)+' m'}<br>Speed: ${a.velocity==null?'—':Math.round(a.velocity*3.6)+' km/h'}<br>Heading: ${Math.round(a.heading||0)}°<br>Status: ${a.onGround?'On ground':'Airborne'}`}
+function renderList(){
+ const q=$('search').value.trim().toLowerCase();
+ const filtered=flights.filter(a=>(a.callsign||'').toLowerCase().includes(q)||a.icao24.toLowerCase().includes(q));
+ $('listCount').textContent=filtered.length+' flights';
+ $('flightList').innerHTML=filtered.slice(0,70).map(a=>`<div class="flight" data-id="${a.icao24}"><div class="flighttop"><span class="callsign">✈ ${a.callsign||'UNKNOWN'}</span><span class="country">${a.country||'Unknown'}</span></div><div class="flightmeta"><span>${a.onGround?'ON GROUND':'AIRBORNE'}</span><span>${a.altitude==null?'—':Math.round(a.altitude)+' m'}</span></div></div>`).join('')||'<div class="empty">No matching aircraft in the current data set.</div>';
+ document.querySelectorAll('.flight').forEach(el=>el.addEventListener('click',()=>focusFlight(el.dataset.id)));
+}
+function focusFlight(id){const a=flights.find(x=>x.icao24===id);if(!a)return; if(activeView==='map'){map.setView([a.lat,a.lon],7);markers.get(id)?.openPopup()}else if(globeInstance){globeInstance.pointOfView({lat:a.lat,lng:a.lon,altitude:1.4},900)}}
+function updateMap(){
+ const current=new Set();
+ flights.forEach(a=>{current.add(a.icao24);let m=markers.get(a.icao24);if(!m){m=L.marker([a.lat,a.lon],{icon:icon(a.heading)}).addTo(map).bindPopup(popup(a));markers.set(a.icao24,m)}else{m.setLatLng([a.lat,a.lon]);m.setIcon(icon(a.heading));m.setPopupContent(popup(a))}});
+ for(const [id,m] of markers){if(!current.has(id)){map.removeLayer(m);markers.delete(id)}}
+}
+function updateGlobe(){
+ if(!globeInstance){globeInstance=Globe()(document.getElementById('globe')).backgroundColor('#081525').showAtmosphere(true).atmosphereColor('#1b9ac2').atmosphereAltitude(.18).globeImageUrl('https://unpkg.com/three-globe/example/img/earth-night.jpg').pointAltitude(.025).pointRadius(.16).pointColor(()=> '#42d7f5').pointLabel(d=>d.label).pointsData([]);globeInstance.controls().autoRotate=true;globeInstance.controls().autoRotateSpeed=.35}
+ globeInstance.pointsData(flights.map(a=>({lat:a.lat,lng:a.lon,label:`${a.callsign||'Unknown'} · ${a.country||''}`})));
+}
+async function loadFlights(){
+ $('liveStatus').textContent='UPDATING';$('dataSource').textContent='Requesting provider data…';
+ try{
+  const region=$('region').value;
+  const url=API+(region==='saudi'?'?region=saudi':'');
+  const res=await fetch(url,{headers:{'Accept':'application/json'}});
+  const data=await res.json();
+  if(!res.ok)throw new Error(data.error||`API error ${res.status}`);
+  flights=(data.states||[]).filter(s=>s[5]!=null&&s[6]!=null).map(s=>({icao24:s[0],callsign:(s[1]||'').trim(),country:s[2],lon:s[5],lat:s[6],onGround:!!s[8],velocity:s[9],heading:s[10],altitude:s[13]??s[7]}));
+  $('total').textContent=flights.length.toLocaleString();
+  $('airborne').textContent=flights.filter(a=>!a.onGround).length.toLocaleString();
+  $('ground').textContent=flights.filter(a=>a.onGround).length.toLocaleString();
+  $('updated').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  $('dataSource').textContent='OpenSky Network · '+(data.time?new Date(data.time*1000).toLocaleTimeString():'latest snapshot');
+  $('liveStatus').textContent='DATA RECEIVED';updateMap();renderList();if(activeView==='globe')updateGlobe();
+ }catch(e){$('liveStatus').textContent='DATA UNAVAILABLE';$('dataSource').textContent='API connection issue';$('flightList').innerHTML=`<div class="empty">Could not load live flight data.<br><br>${e.message}<br><br>Check Netlify deployment and OpenSky API credentials.</div>`;console.error(e)}
+}
+function showView(view){activeView=view;$('map').style.display=view==='map'?'block':'none';$('globe').style.display=view==='globe'?'block':'none';$('mapTab').classList.toggle('active',view==='map');$('globeTab').classList.toggle('active',view==='globe');if(view==='map')setTimeout(()=>map.invalidateSize(),100);else updateGlobe()}
+$('mapTab').onclick=()=>showView('map');$('globeTab').onclick=()=>showView('globe');
+$('refresh').onclick=loadFlights;$('search').addEventListener('input',renderList);
+$('region').onchange=()=>{if($('region').value==='saudi'){map.setView([24,45],5)}else map.setView([25,15],3);loadFlights()};
+$('reset').onclick=()=>{if(activeView==='map')map.setView([25,15],3);else globeInstance?.pointOfView({lat:20,lng:10,altitude:2.4},900)};
+function clock(){$('clock').textContent=new Date().toLocaleTimeString()}
+clock();setInterval(clock,1000);loadFlights();
+// Keep refresh conservative; provider rate limits apply.
+setInterval(loadFlights,180000);
+</script>
+</body>
+</html>
